@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ModuleShell } from "@/components/module-shell";
 import { Card, CardBody } from "@/components/ui/card";
@@ -43,8 +44,9 @@ export default function TrailersPage() {
       />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {trailers.map((t) => (
-          <Card key={t.id}>
-            <CardBody>
+          <Link key={t.id} href={`/trailers/${t.id}`} className="block">
+            <Card>
+              <CardBody>
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                   <TrailerIcon className="h-5 w-5" />
@@ -88,8 +90,9 @@ export default function TrailersPage() {
                   </dd>
                 </div>
               </dl>
-            </CardBody>
-          </Card>
+              </CardBody>
+            </Card>
+          </Link>
         ))}
       </div>
     </AppShell>

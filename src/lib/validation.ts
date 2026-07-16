@@ -58,7 +58,7 @@ export function numberField(
 export function optionalNumber(
   value: unknown,
   field: string,
-  opts: { min?: number; max?: number } = {}
+  opts: { min?: number; max?: number; integer?: boolean } = {}
 ): number | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   return numberField(value, field, opts);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ModuleShell } from "@/components/module-shell";
 import { Card, CardBody } from "@/components/ui/card";
@@ -39,8 +40,9 @@ export default function TrucksPage() {
             new Date(t.nextInspectionDue).getTime() - Date.now() <
               1000 * 60 * 60 * 24 * 30;
           return (
-            <Card key={t.id}>
-              <CardBody>
+            <Link key={t.id} href={`/trucks/${t.id}`} className="block">
+              <Card>
+                <CardBody>
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                     <TruckIcon className="h-5 w-5" />
@@ -89,8 +91,9 @@ export default function TrucksPage() {
                     </dd>
                   </div>
                 </dl>
-              </CardBody>
-            </Card>
+                </CardBody>
+              </Card>
+            </Link>
           );
         })}
       </div>
