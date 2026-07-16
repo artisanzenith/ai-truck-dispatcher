@@ -2,22 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge, formatStatusLabel } from "@/components/ui/badge";
 import { db } from "@/lib/db";
-import {
-  formatCurrency,
-  formatDate,
-  formatDateTime,
-  formatStatusLabel
-} from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { loadStatusVariant } from "@/lib/status";
-import {
-  ArrowLeft,
-  MapPin,
-  Bot,
-  Truck,
-  Users
-} from "lucide-react";
+import { ArrowLeft, MapPin, Bot, Truck, Users } from "lucide-react";
+import { assignLoadAction, setLoadStatusAction } from "../actions";
 
 export default function LoadDetailPage({
   params
@@ -32,11 +22,10 @@ export default function LoadDetailPage({
   const driver = db.drivers.find((d) => d.id === load.driverId);
   const truck = db.trucks.find((t) => t.id === load.truckId);
   const trailer = db.trailers.find((t) => t.id === load.trailerId);
-  const trip = db.trips.find((t) => t.loadId === load.id);
   const docs = db.documents.filter(
     (d) => d.entityType === "load" && d.entityId === load.id
   );
-  const insights = db.insights.filter((i) => i.category === "driver_suggestion");
+  const availableDrivers = db.drivers.filter((d) => d.status === "available");
 
   return (
     <AppShell>
@@ -47,21 +36,21 @@ export default function LoadDetailPage({
         <ArrowLeft className="h-4 w-4" /> Back to loads
       </Link>
 
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-slate-900">
-              {load.referenceNumber}
-            </h2>
-            <Badge variant={loadStatusVariant(load.status)}>
-              {formatStatusLabel(load.status)}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            {load.commodity} · {load.equipment.replace("_", " ")} ·{" "}
-            {load.weightLbs ? `${load.weightLbs.toLocaleString()} lbs` : "—"}
-          </p>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-semibold text-slate-900">
+            {load.referenceNumber}
+          </h2>
+          <Badge variant={loadStatusVariant(load.status)}>
+            {formatStatusLabel(load.status)}
+          </Badge>
         </div>
+        <Link
+          href={`/loads/${load.id}/edit`}
+          className="rounded-lg border border-surface-border px-4 py-2 text-sm font-medium text-slate-700 hover:bg-surface-muted"
+        >
+          Edit
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -117,113 +106,184 @@ export default function LoadDetailPage({
 
           <Card>
             <CardHeader title="Assignment" />
-            <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex items-center gap-2">
+            <CardBody>
+              <form action={assignLoadAction} className="space-y-3">
+                <input type="hidden" name="id" value={load.id} />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <label className="text-sm">
+                    <span className="mb-1 block text-xs font-medium text-slate-500">
+                      Driver
+                    </span>
+                    <select
+                      name="driverId"
+                      defaultValue={load.driverId ?? ""}
+                      className="h-10 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+                    >
+                      <option value="">— Unassigned —</option>
+                      {db.drivers.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.firstName} {d.lastName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-sm">
+                    <span className="mb-1 block text-xs font-medium text-slate-500">
+                      Truck
+                    </span>
+                    <select
+                      name="truckId"
+                      defaultValue={load.truckId ?? ""}
+                      className="h-10 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+                    >
+                      <option value="">— Unassigned —</option>
+                      {db.trucks.map((t) => (
+                        <option key={t.id} value={t.id}>{t.unitNumber}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-sm">
+                    <span className="mb-1 block text-xs font-medium text-slate-500">
+                      Trailer
+                    </span>
+                    <select
+                      name="trailerId"
+                      defaultValue={load.trailerId ?? ""}
+                      className="h-10 w-full rounded-lg border border-surface-border bg-surface px-3 text-sm"
+                    >
+                      <option value="">— None —</option>
+                      {db.trailers.map((t) => (
+                        <option key={t.id} value={t.id}>{t.unitNumber}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                >
+                  Save assignment
+                </button>
+              </form>
+
+              <div className="mt-4 flex items-center gap-3 rounded-lg bg-surface-muted p-3 text-sm">
                 <Users className="h-4 w-4 text-slate-400" />
-                <div>
-                  <p className="text-xs text-slate-500">Driver</p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {driver
-                      ? `${driver.firstName} ${driver.lastName}`
-                      : "Unassigned"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
+                <span className="text-slate-700">
+                  {driver
+                    ? `${driver.firstName} ${driver.lastName}`
+                    : "Unassigned"}
+                </span>
                 <Truck className="h-4 w-4 text-slate-400" />
-                <div>
-                  <p className="text-xs text-slate-500">Truck</p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {truck ? truck.unitNumber : "Unassigned"}
-                  </p>
-                </div>
+                <span className="text-slate-700">
+                  {truck ? truck.unitNumber : "Unassigned"}
+                </span>
+                {trailer && (
+                  <span className="text-slate-700">· {trailer.unitNumber}</span>
+                )}
               </div>
-              <div className="flex items-center gap-2">
-                <Truck className="h-4 w-4 text-slate-400" />
-                <div>
-                  <p className="text-xs text-slate-500">Trailer</p>
-                  <p className="text-sm font-medium text-slate-900">
-                    {trailer ? trailer.unitNumber : "None"}
-                  </p>
-                </div>
-              </div>
+
+              <form action={setLoadStatusAction} className="mt-4 flex items-center gap-2">
+                <input type="hidden" name="id" value={load.id} />
+                <span className="text-sm text-slate-500">Status:</span>
+                <select
+                  name="status"
+                  defaultValue={load.status}
+                  className="h-9 rounded-lg border border-surface-border bg-surface px-3 text-sm"
+                >
+                  {["draft", "assigned", "picked_up", "in_transit", "delivered", "completed", "cancelled"].map(
+                    (s) => (
+                      <option key={s} value={s}>
+                        {formatStatusLabel(s as any)}
+                      </option>
+                    )
+                  )}
+                </select>
+                <button
+                  type="submit"
+                  className="rounded-lg border border-surface-border px-3 py-2 text-sm font-medium text-slate-700 hover:bg-surface"
+                >
+                  Update
+                </button>
+              </form>
             </CardBody>
           </Card>
+
+          {docs.length > 0 && (
+            <Card>
+              <CardHeader title="Documents" />
+              <CardBody className="space-y-1 text-sm">
+                {docs.map((d) => (
+                  <div key={d.id} className="flex justify-between">
+                    <span className="text-slate-700">{d.name}</span>
+                    <span className="text-xs text-slate-400">{d.type}</span>
+                  </div>
+                ))}
+              </CardBody>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-5">
           <Card>
             <CardHeader title="Financials & Schedule" />
             <CardBody className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Rate</span>
-                <span className="font-medium text-slate-900">
-                  {formatCurrency(load.rate)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Miles</span>
-                <span className="text-slate-800">
-                  {load.miles ?? "—"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Rate / Mile</span>
-                <span className="text-slate-800">
-                  {load.miles ? formatCurrency(load.rate / load.miles) : "—"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Pickup</span>
-                <span className="text-slate-800">
-                  {formatDate(load.pickupDate)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Delivery</span>
-                <span className="text-slate-800">
-                  {formatDate(load.deliveryDate)}
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-surface-border pt-3">
-                <span className="text-slate-500">Broker</span>
-                <span className="text-slate-800">
-                  {broker?.name ?? "—"}
-                </span>
-              </div>
+              <Row label="Rate" value={formatCurrency(load.rate)} />
+              <Row label="Miles" value={load.miles ? String(load.miles) : "—"} />
+              <Row
+                label="Rate / Mile"
+                value={load.miles ? formatCurrency(load.rate / load.miles) : "—"}
+              />
+              <Row label="Pickup" value={formatDate(load.pickupDate)} />
+              <Row label="Delivery" value={formatDate(load.deliveryDate)} />
+              <Row label="Broker" value={broker?.name ?? "—"} />
+              <Row label="Customer" value={customer?.name ?? "—"} />
               {load.rateConfirmationNumber && (
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Rate Con #</span>
-                  <span className="text-slate-800">
-                    {load.rateConfirmationNumber}
-                  </span>
-                </div>
+                <Row label="Rate Con #" value={load.rateConfirmationNumber} />
               )}
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader
-              title="AI Suggestions"
+              title="AI Suggestion"
               action={<Bot className="h-4 w-4 text-brand-600" />}
             />
-            <CardBody className="space-y-3">
-              {insights.map((i) => (
-                <div
-                  key={i.id}
-                  className="rounded-lg bg-brand-50 p-3 text-xs text-brand-800"
-                >
-                  <p className="font-medium">{i.title}</p>
-                  <p className="mt-1 text-brand-700/80">{i.detail}</p>
-                  <p className="mt-1 text-[11px] text-brand-600">
-                    Confidence: {Math.round(i.confidence * 100)}%
+            <CardBody>
+              {availableDrivers.length > 0 ? (
+                <div className="rounded-lg bg-brand-50 p-3 text-xs text-brand-800">
+                  <p className="font-medium">Recommended driver</p>
+                  <p className="mt-1 text-brand-700/80">
+                    {availableDrivers
+                      .map((d) => `${d.firstName} ${d.lastName}`)
+                      .join(", ")}{" "}
+                    is available for assignment. Estimated pay:{" "}
+                    {formatCurrency(
+                      Math.round(
+                        (load.miles ?? 0) *
+                          (availableDrivers[0].payRatePerMile ?? 0.6)
+                      )
+                    )}
+                    .
                   </p>
                 </div>
-              ))}
+              ) : (
+                <p className="text-xs text-slate-500">
+                  No drivers currently available.
+                </p>
+              )}
             </CardBody>
           </Card>
         </div>
       </div>
     </AppShell>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between">
+      <span className="text-slate-500">{label}</span>
+      <span className="text-slate-800">{value}</span>
+    </div>
   );
 }
