@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ModuleShell } from "@/components/module-shell";
 import { Card, CardBody } from "@/components/ui/card";
@@ -37,8 +38,9 @@ export default function DriversPage() {
           const expiry = new Date(d.cdlExpiry).getTime();
           const soon = expiry - Date.now() < 1000 * 60 * 60 * 24 * 30;
           return (
-            <Card key={d.id}>
-              <CardBody>
+            <Link key={d.id} href={`/drivers/${d.id}`} className="block">
+              <Card>
+                <CardBody>
                 <div className="flex items-center gap-3">
                   <Avatar name={`${d.firstName} ${d.lastName}`} />
                   <div>
@@ -81,8 +83,9 @@ export default function DriversPage() {
                     <dd className="text-slate-800">{d.phone ?? "—"}</dd>
                   </div>
                 </dl>
-              </CardBody>
-            </Card>
+                </CardBody>
+              </Card>
+            </Link>
           );
         })}
       </div>
