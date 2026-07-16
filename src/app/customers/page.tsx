@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ModuleShell } from "@/components/module-shell";
 import { Card, CardBody } from "@/components/ui/card";
@@ -34,8 +35,9 @@ export default function CustomersPage() {
       />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {customers.map((c) => (
-          <Card key={c.id}>
-            <CardBody>
+          <Link key={c.id} href={`/customers/${c.id}`} className="block">
+            <Card>
+              <CardBody>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
@@ -73,8 +75,9 @@ export default function CustomersPage() {
               {c.notes && (
                 <p className="mt-2 text-xs text-slate-500">{c.notes}</p>
               )}
-            </CardBody>
-          </Card>
+              </CardBody>
+            </Card>
+          </Link>
         ))}
       </div>
     </AppShell>
