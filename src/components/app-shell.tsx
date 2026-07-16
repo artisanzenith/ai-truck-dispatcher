@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { Sidebar } from "@/components/sidebar";
 import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { logoutAction } from "@/app/login/logout";
 
 function Topbar({
   companyName,
@@ -50,6 +52,16 @@ function Topbar({
             <p className="text-sm font-medium text-slate-900">{userName}</p>
             <p className="text-[11px] text-slate-500">{userRole}</p>
           </div>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-surface-muted"
+              aria-label="Log out"
+              title="Log out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </form>
         </div>
       </div>
     </header>
@@ -59,6 +71,7 @@ function Topbar({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const company = db.company;
   const unread = db.notifications.filter((n) => !n.read).length;
+  const user = getCurrentUser();
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
@@ -67,8 +80,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           companyName={company.name}
           companyMeta={`${company.mcNumber} · ${company.city}, ${company.state}`}
           unread={unread}
-          userName="Alex Morgan"
-          userRole="Company Admin"
+          userName={user?.name ?? "Guest"}
+          userRole={
+            user
+              ? user.role
+                  .split("_")
+                  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                  .join(" ")
+              : "—"
+          }
         />
         <main className="flex-1 overflow-y-auto p-5">{children}</main>
       </div>
