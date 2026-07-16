@@ -1,0 +1,9 @@
+{
+  "name": "AI Truck Dispatcher",
+  "short_name": "DispatchAI",
+  "description": "AI-powered trucking dispatch platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f47f5"
+}
