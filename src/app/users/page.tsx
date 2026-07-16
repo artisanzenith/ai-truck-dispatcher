@@ -4,7 +4,9 @@ import { Card, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/stat-card";
 import { db } from "@/lib/db";
+import { getCurrentUser, hasRole } from "@/lib/auth";
 import type { UserRole } from "@/lib/types";
+import { UserRowActions } from "./user-row-actions";
 
 const roleLabel: Record<UserRole, string> = {
   super_admin: "Super Admin",
@@ -33,12 +35,13 @@ function roleVariant(
 
 export default function UsersPage() {
   const users = db.users;
+  const canManage = hasRole(getCurrentUser(), "company_admin");
   return (
     <AppShell>
       <ModuleShell
         title="User Management"
         description="Team members and role-based access control."
-        actionHref="/users/new"
+        actionHref={canManage ? "/users/new" : undefined}
         actionLabel="Invite User"
       />
       <Card>
@@ -50,6 +53,7 @@ export default function UsersPage() {
                 <th className="px-5 py-3">Email</th>
                 <th className="px-5 py-3">Role</th>
                 <th className="px-5 py-3">Status</th>
+                {canManage && <th className="px-5 py-3" />}
               </tr>
             </thead>
             <tbody>
@@ -75,6 +79,11 @@ export default function UsersPage() {
                       {u.active ? "Active" : "Inactive"}
                     </Badge>
                   </td>
+                  {canManage && (
+                    <td className="px-5 py-3 text-right">
+                      <UserRowActions id={u.id} canManage={canManage} />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

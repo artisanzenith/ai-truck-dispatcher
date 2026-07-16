@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bell, LogOut } from "lucide-react";
-import { Sidebar } from "@/components/sidebar";
+import { Sidebar, MobileNav } from "@/components/sidebar";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/login/logout";
@@ -20,11 +20,14 @@ function Topbar({
 }) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-surface-border bg-surface px-5">
-      <div>
-        <h1 className="text-base font-semibold text-slate-900">
-          {companyName}
-        </h1>
-        <p className="text-xs text-slate-500">{companyMeta}</p>
+      <div className="flex items-center gap-2">
+        <MobileNav />
+        <div>
+          <h1 className="text-base font-semibold text-slate-900">
+            {companyName}
+          </h1>
+          <p className="text-xs text-slate-500">{companyMeta}</p>
+        </div>
       </div>
       <div className="flex items-center gap-3">
         <Link
@@ -90,7 +93,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               : "—"
           }
         />
-        <main className="flex-1 overflow-y-auto p-5">{children}</main>
+        <main id="main" className="flex-1 overflow-y-auto p-5">
+          {children}
+        </main>
       </div>
     </div>
   );

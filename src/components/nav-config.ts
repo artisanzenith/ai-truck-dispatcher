@@ -37,6 +37,7 @@ export const navItems: NavItem[] = [
   { label: "Invoices", href: "/invoices", icon: Receipt, group: "Admin" },
   { label: "Settlements", href: "/settlements", icon: Wallet, group: "Admin" },
   { label: "Reports", href: "/reports", icon: BarChart3, group: "Admin" },
+  { label: "Company", href: "/company", icon: Building2, group: "Admin" },
   { label: "Notifications", href: "/notifications", icon: Bell, group: "Admin" },
   { label: "AI Assistant", href: "/ai", icon: Bot, group: "Admin" },
   { label: "Settings", href: "/settings", icon: Settings, group: "Admin" }
