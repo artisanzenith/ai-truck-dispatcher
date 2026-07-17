@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import type { DocumentType } from "@/lib/types";
-import { FileText, Download } from "lucide-react";
+import { FileText, Download, Trash2 } from "lucide-react";
+import { deleteDocumentAction } from "./actions";
 
 const typeLabel: Record<DocumentType, string> = {
   rate_confirmation: "Rate Confirmation",
@@ -22,7 +23,9 @@ const entityLabel: Record<string, string> = {
   driver: "Driver",
   truck: "Truck",
   trailer: "Trailer",
-  company: "Company"
+  company: "Company",
+  customer: "Customer",
+  broker: "Broker"
 };
 
 export default function DocumentsPage() {
@@ -70,11 +73,17 @@ export default function DocumentsPage() {
                   <td className="px-5 py-3 text-slate-500">
                     {formatDate(d.uploadedAt)}
                   </td>
-                  <td className="px-5 py-3 text-right">
-                    <button className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
-                      <Download className="h-3.5 w-3.5" /> Download
+<td className="px-5 py-3 text-right">
+                  <a href={d.fileUrl} className="text-sm font-medium text-brand-600 hover:underline" download>
+                    <Download className="h-3.5 w-3.5" />
+                  </a>
+                  <form action={deleteDocumentAction} className="mt-2">
+                    <input type="hidden" name="id" value={d.id} />
+                    <button type="submit" className="text-sm font-medium text-rose-600 hover:underline">
+                      Delete
                     </button>
-                  </td>
+                  </form>
+                </td>
                 </tr>
               ))}
             </tbody>

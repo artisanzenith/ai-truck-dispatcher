@@ -243,7 +243,7 @@ export interface DocumentRecord {
   companyId: ID;
   type: DocumentType;
   name: string;
-  entityType: "load" | "driver" | "truck" | "trailer" | "company";
+  entityType: "load" | "driver" | "truck" | "trailer" | "company" | "customer" | "broker";
   entityId: ID;
   fileUrl: string;
   uploadedAt: ISODate;
