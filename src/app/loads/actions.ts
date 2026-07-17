@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { db, repo, nextId } from "@/lib/db";
+import { db, repo, nextId, saveDb } from "@/lib/db";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import {
   requiredString,
@@ -173,4 +173,33 @@ export async function deleteLoadAction(id: string): Promise<void> {
   const load = db.loads.find((l) => l.id === id);
   if (load && ["completed", "paid"].includes(load.status)) return;
   await repo.remove("loads", id);
+}
+
+export async function moveLoadAction(formData: FormData): Promise<void> {
+  const id = String(formData.get("id") || "");
+  const dir = Number(formData.get("dir") || "0");
+  const actor = getCurrentUser();
+  if (!hasRole(actor, "dispatcher")) return;
+  const load = db.loads.find((l) => l.id === id);
+  if (!load) return;
+  const idx = STATUSES.indexOf(load.status);
+  const nextIdx = Math.min(
+    STATUSES.length - 1,
+    Math.max(0, idx + dir)
+  );
+  const next = STATUSES[nextIdx];
+  if (next === load.status) return;
+  await repo.update("loads", id, { status: next });
+  if (next === "delivered") {
+    db.notifications.push({
+      id: nextId("ntf"),
+      companyId: load.companyId,
+      type: "delivery_due",
+      title: "Load delivered",
+      message: `${load.referenceNumber} marked delivered. Generate the invoice when ready.`,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    saveDb();
+  }
 }
